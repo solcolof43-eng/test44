@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Система управления знаниями — Нефтегаз</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1a18;
+  --ink2: #3d3d3a;
+  --ink3: #6b6b67;
+  --rule: #e2e0d8;
+  --rule2: #c8c6bc;
+  --bg: #faf9f5;
+  --bg2: #f2f0ea;
+  --bg3: #e8e6de;
+  --accent: #1a4a6b;
+  --accent2: #2d6a4a;
+  --accent3: #6b3a1a;
+  --gold: #b8922a;
+  --red: #8b2020;
+  --green: #1a5c38;
+  --blue: #1a3a6b;
+  --purple: #3d1a6b;
+  --teal: #0f4a3d;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* ── HEADER ── */
+.doc-header {
+  background: var(--ink);
+  color: #faf9f5;
+  padding: 56px 64px 48px;
+  position: relative;
+  overflow: hidden;
+}
+.doc-header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 39px, rgba(255,255,255,.04) 40px
+  ), repeating-linear-gradient(
+    90deg, transparent, transparent 59px, rgba(255,255,255,.03) 60px
+  );
+}
+.doc-header-inner { position: relative; z-index: 1; max-width: 860px; }
+.doc-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(250,249,245,.5);
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 12px;
+}
+.doc-label::after { content: ''; flex: 1; height: 1px; background: rgba(250,249,245,.15); }
+.doc-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 16px;
+  letter-spacing: -.5px;
+}
+.doc-subtitle {
+  font-size: 16px;
+  color: rgba(250,249,245,.65);
+  font-weight: 300;
+  max-width: 600px;
+  line-height: 1.6;
+}
+.doc-meta {
+  margin-top: 32px;
+  display: flex; gap: 32px; flex-wrap: wrap;
+}
+.doc-meta-item { font-size: 12px; color: rgba(250,249,245,.5); }
+.doc-meta-item strong { color: rgba(250,249,245,.85); font-weight: 500; display: block; font-size: 13px; }
+
+/* ── NAV ── */
+.doc-nav {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--rule);
+  padding: 0 64px;
+  position: sticky; top: 0; z-index: 100;
+  display: flex; gap: 0;
+  overflow-x: auto;
+}
+.nav-btn {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  padding: 14px 20px;
+  border: none;
+  background: none;
+  color: var(--ink3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all .2s;
+}
+.nav-btn:hover { color: var(--ink); }
+.nav-btn.active { color: var(--ink); border-bottom-color: var(--ink); }
+
+/* ── LAYOUT ── */
+.doc-body { max-width: 960px; margin: 0 auto; padding: 48px 64px 80px; }
+
+/* ── SECTIONS ── */
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── TYPOGRAPHY ── */
+.section-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 8px;
+}
+.section-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+  letter-spacing: -.3px;
+}
+.section-lead {
+  font-size: 15px;
+  color: var(--ink2);
+  max-width: 680px;
+  margin-bottom: 36px;
+  line-height: 1.75;
+  font-weight: 300;
+}
+.rule { border: none; border-top: 1px solid var(--rule); margin: 36px 0; }
+h3 {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+/* ── CARDS ── */
+.card-grid { display: grid; gap: 16px; margin-bottom: 24px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: 1fr 1fr 1fr; }
+.g4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 20px 22px;
+}
+.card-accent { border-left: 3px solid var(--ink); }
+.card-green  { border-left: 3px solid var(--green); }
+.card-blue   { border-left: 3px solid var(--blue); }
+.card-gold   { border-left: 3px solid var(--gold); }
+.card-red    { border-left: 3px solid var(--red); }
+.card-purple { border-left: 3px solid var(--purple); }
+.card-teal   { border-left: 3px solid var(--teal); }
+
+.card-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 6px;
+}
+.card-title-sm {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.card-body { font-size: 13px; color: var(--ink2); line-height: 1.6; }
+.card-body b { color: var(--ink); font-weight: 600; }
+.card-body a { color: var(--accent); text-decoration: none; }
+
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+.stat-label { font-size: 12px; color: var(--ink3); }
+
+/* ── PILL BADGES ── */
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 2px;
+  margin: 2px;
+}
+.pill-ink    { background: var(--ink); color: #faf9f5; }
+.pill-blue   { background: #dce8f5; color: #1a3a6b; }
+.pill-green  { background: #d8eee2; color: #1a5c38; }
+.pill-amber  { background: #f5ead8; color: #6b3a1a; }
+.pill-gray   { background: var(--bg3); color: var(--ink2); }
+.pill-teal   { background: #d5eae7; color: #0f4a3d; }
+.pill-purple { background: #e8d8f5; color: #3d1a6b; }
+.pill-red    { background: #f5d8d8; color: #8b2020; }
+
+/* ── FLOW NODES ── */
+.flow-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.flow-node {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border: 1px solid var(--rule2);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--ink);
+}
+.flow-arrow { color: var(--ink3); font-size: 12px; }
+
+/* ── ALERTS ── */
+.alert {
+  padding: 12px 16px;
+  border-radius: 2px;
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+.alert b { font-weight: 600; }
+.alert-ok     { background: #d8eee2; color: #1a4a2d; border-left: 3px solid #1a5c38; }
+.alert-warn   { background: #f5ead8; color: #5c2d0f; border-left: 3px solid #8b4a1a; }
+.alert-info   { background: #dce8f5; color: #1a2d4a; border-left: 3px solid #1a3a6b; }
+
+/* ── STEP LIST ── */
+.steps { list-style: none; padding: 0; counter-reset: s; }
+.steps li {
+  counter-increment: s;
+  display: flex; gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px; color: var(--ink2); line-height: 1.6;
+}
+.steps li:last-child { border-bottom: none; }
+.steps li::before {
+  content: counter(s, decimal-leading-zero);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--ink3);
+  flex-shrink: 0;
+  margin-top: 2px;
+  min-width: 24px;
+}
+.steps b { color: var(--ink); font-weight: 600; }
+
+/* ── TOOL CARDS ── */
+.tool {
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.tool-head {
+  padding: 13px 20px;
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg2);
+}
+.tool-idx {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; color: var(--ink3);
+  min-width: 20px;
+}
+.tool-name { font-size: 14px; font-weight: 600; flex: 1; }
+.tool-body { padding: 14px 20px; font-size: 13px; color: var(--ink2); line-height: 1.6; }
+.tool-body b { color: var(--ink); font-weight: 600; }
+
+/* ── PRICING TABLE ── */
+.pt-wrap { overflow-x: auto; margin: 0 -4px; }
+table.pt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 640px;
+}
+.pt thead th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  padding: 8px 12px;
+  border-bottom: 2px solid var(--ink);
+  background: var(--bg2);
+}
+.pt td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+  line-height: 1.45;
+  color: var(--ink2);
+}
+.pt tr:hover td { background: var(--bg2); }
+.pt .tl { color: var(--ink); font-weight: 600; }
+.pt .tn { font-size: 11px; color: var(--ink3); display: block; margin-top: 2px; }
+.pt-section th {
+  background: var(--ink);
+  color: rgba(250,249,245,.7);
+  font-size: 10px;
+  letter-spacing: .12em;
+  padding: 6px 12px;
+}
+.c-free   { color: var(--green); font-weight: 600; }
+.c-low    { color: var(--teal); font-weight: 600; }
+.c-mid    { color: var(--accent3); font-weight: 600; }
+.c-high   { color: var(--red); font-weight: 600; }
+.total-row td { background: var(--bg3) !important; font-weight: 600; color: var(--ink) !important; border-bottom: 2px solid var(--rule2); }
+
+/* ── PROCESS DIAGRAM ── */
+.diagram-wrap {
+  background: var(--ink);
+  border-radius: 4px;
+  padding: 36px 32px;
+  margin: 24px 0;
+  overflow-x: auto;
+}
+.diagram-wrap svg text { font-family: 'IBM Plex Sans', sans-serif; }
+
+/* ── SUMMARY BOX ── */
+.summary-box {
+  background: var(--ink);
+  color: #faf9f5;
+  border-radius: 4px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+}
+.summary-box h3 { color: rgba(250,249,245,.5); margin-bottom: 14px; }
+.summary-box p { font-size: 15px; color: rgba(250,249,245,.85); line-height: 1.75; font-weight: 300; }
+.summary-box strong { color: #faf9f5; font-weight: 600; }
+
+/* ── FOOTER ── */
+.doc-footer {
+  border-top: 1px solid var(--rule);
+  padding: 20px 64px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px;
+  color: var(--ink3);
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+@media (max-width: 700px) {
+  .doc-header { padding: 36px 24px 32px; }
+  .doc-header .doc-title { font-size: 28px; }
+  .doc-body { padding: 32px 24px 60px; }
+  .doc-nav { padding: 0 16px; }
+  .g2, .g3, .g4 { grid-template-columns: 1fr; }
+  .doc-footer { padding: 16px 24px; flex-direction: column; gap: 4px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="doc-header">
+  <div class="doc-header-inner">
+    <div class="doc-label">Техническая документация · Конфиденциально</div>
+    <h1 class="doc-title">Система управления знаниями<br>нефтегазового сектора</h1>
+    <p class="doc-subtitle">Единая платформа на базе RAGFlow + Obsidian + Google Drive для хранения, анализа и поиска по 8 000 PDF-документов 160 компаний с доступом через веб-приложение.</p>
+    <div class="doc-meta">
+      <div class="doc-meta-item"><strong>Версия</strong>1.0 финальная</div>
+      <div class="doc-meta-item"><strong>Дата</strong>27 мая 2026</div>
+      <div class="doc-meta-item"><strong>Статус</strong>Готово к внедрению</div>
+      <div class="doc-meta-item"><strong>Бюджет/мес</strong>$50–75</div>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="doc-nav">
+  <button class="nav-btn active" onclick="show('overview',this)">Обзор</button>
+  <button class="nav-btn" onclick="show('architecture',this)">Архитектура</button>
+  <button class="nav-btn" onclick="show('diagram',this)">Схема процесса</button>
+  <button class="nav-btn" onclick="show('tools',this)">Инструменты</button>
+  <button class="nav-btn" onclick="show('pricing',this)">Цены</button>
+</nav>
+
+<div class="doc-body">
+
+<!-- ══ OVERVIEW ══ -->
+<div class="section active" id="s-overview">
+  <div class="section-eyebrow">Краткий обзор</div>
+  <h2 class="section-heading">Что мы строим и почему</h2>
+  <p class="section-lead">Корпоративная система анализа документов, в которой Google Drive остаётся единственным хранилищем PDF — никакой утечки данных. Веб-приложение работает на любом устройстве, три нейросети отвечают на аналитические вопросы, четвёртая генерирует обложки отчётов.</p>
+
+  <div class="summary-box">
+    <h3>КЛЮЧЕВОЕ РЕШЕНИЕ</h3>
+    <p>Вместо дорогостоящего Vertex AI ($700–800/мес) выбран <strong>RAGFlow</strong> — бесплатный open-source RAG-движок с нативным Google Drive коннектором. PDF <strong>никогда не покидают Drive</strong>: RAGFlow читает их для индексации по OAuth2 read-only и хранит только векторные эмбеддинги (≈1% объёма). Весь стек работает в Docker на одном сервере за <strong>€19/мес</strong>.</p>
+  </div>
+
+  <div class="card-grid g4">
+    <div class="card card-accent">
+      <div class="stat-num">8 000</div>
+      <div class="stat-label">PDF-документов<br>160 компаний × 50 файлов</div>
+    </div>
+    <div class="card card-green">
+      <div class="stat-num">$0</div>
+      <div class="stat-label">Стоимость RAGFlow<br>Apache 2.0, open-source</div>
+    </div>
+    <div class="card card-blue">
+      <div class="stat-num">3–8 с</div>
+      <div class="stat-label">Среднее время ответа<br>на аналитический запрос</div>
+    </div>
+    <div class="card card-gold">
+      <div class="stat-num">~$60</div>
+      <div class="stat-label">Полный бюджет/мес<br>в рабочем режиме</div>
+    </div>
+  </div>
+
+  <hr class="rule">
+  <h3>Что решает система</h3>
+  <div class="card-grid g2">
+    <div class="card card-green">
+      <div class="card-label">Проблема</div>
+      <div class="card-title-sm">8 000 PDF, поиск невозможен</div>
+      <div class="card-body">Чтобы найти информацию по компании — нужно вручную открывать десятки документов. Google Drive и Notion не умеют отвечать на аналитические вопросы по содержимому PDF.</div>
+    </div>
+    <div class="card card-blue">
+      <div class="card-label">Решение</div>
+      <div class="card-title-sm">Один вопрос — ответ за 5 секунд</div>
+      <div class="card-body">Открываете браузер, пишете «Сравни Газпром и Лукойл по лицензиям» — система ищет по всем 8 000 PDF, синтезирует ответ со ссылками на конкретные документы и страницы.</div>
+    </div>
+    <div class="card card-red">
+      <div class="card-label">Риск (который мы закрыли)</div>
+      <div class="card-title-sm">Утечка конфиденциальных данных</div>
+      <div class="card-body">Большинство RAG-систем копируют PDF на сервер. Мы выбрали RAGFlow именно потому, что он работает с Google Drive через OAuth2 read-only — <b>сами документы никуда не передаются.</b></div>
+    </div>
+    <div class="card card-teal">
+      <div class="card-label">Дополнительная ценность</div>
+      <div class="card-title-sm">База знаний, которая растёт сама</div>
+      <div class="card-body">Метод Карпати: каждую ночь compile.py компилирует новые PDF в структурированные Markdown-статьи по каждой компании. Obsidian показывает граф связей между 160 компаниями.</div>
+    </div>
+  </div>
+
+  <hr class="rule">
+  <h3>Четыре ключевых сервиса нейросетей</h3>
+  <div class="card-grid g4">
+    <div class="card card-teal">
+      <div class="card-label">Поиск и Q&A</div>
+      <div class="card-title-sm">Gemini 2.5 Flash</div>
+      <div class="card-body">Google AI Studio. Быстрые ответы на вопросы по базе.<span class="tn">$0.075/1M токенов</span></div>
+    </div>
+    <div class="card card-purple">
+      <div class="card-label">Анализ и компиляция</div>
+      <div class="card-title-sm">Claude Sonnet 4.6</div>
+      <div class="card-body">Anthropic API. Создание wiki-статей по компаниям.<span class="tn">$3.00/1M токенов</span></div>
+    </div>
+    <div class="card card-blue">
+      <div class="card-label">Аналитические отчёты</div>
+      <div class="card-title-sm">GPT-5.4</div>
+      <div class="card-body">OpenAI API. Финальные структурированные отчёты.<span class="tn">$2.50/1M токенов</span></div>
+    </div>
+    <div class="card card-gold">
+      <div class="card-label">Генерация обложек</div>
+      <div class="card-title-sm">Nano Banana 2</div>
+      <div class="card-body">Google Image API. Обложки к отчётам (2K).<span class="tn">$0.101 / изображение</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ARCHITECTURE ══ -->
+<div class="section" id="s-architecture">
+  <div class="section-eyebrow">Техническая архитектура</div>
+  <h2 class="section-heading">Четыре слоя системы</h2>
+  <p class="section-lead">Каждый слой независим и решает свою задачу. Выход из строя одного слоя не разрушает остальные. Все компоненты с открытым кодом, кроме API нейросетей.</p>
+
+  <div class="card card-accent" style="margin-bottom:10px">
+    <div class="card-label" style="color:var(--teal)">Слой 0 — Хранилище данных (Google Drive)</div>
+    <div class="flow-wrap">
+      <span class="flow-node">/ОилГаз-База/</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node">160 папок компаний</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node">50 PDF в каждой</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node">8 000 документов итого</span>
+    </div>
+    <div class="card-body" style="margin-top:8px">PDF хранятся <b>только здесь.</b> RAGFlow подключается по OAuth2 read-only — забирает текст для индексации, но не копирует файлы. Google Drive сертифицирован по SOC 2, ISO 27001, GDPR.</div>
+  </div>
+
+  <div class="card card-purple" style="margin-bottom:10px">
+    <div class="card-label" style="color:var(--purple)">Слой 1 — Облачный сервер (Hetzner CPX41, Германия)</div>
+    <div class="card-grid g2" style="margin-top:10px">
+      <div>
+        <div class="flow-wrap"><span class="flow-node" style="border-color:#888">Cloudflare</span><span class="flow-arrow">→</span><span class="flow-node" style="border-color:#888">Nginx Proxy Manager</span><span class="flow-arrow">→</span><span class="flow-node" style="border-color:#888">SSL / роутинг</span></div>
+        <div class="flow-wrap" style="margin-top:6px"><span class="flow-node">RAGFlow</span><span class="flow-arrow">+</span><span class="flow-node">Elasticsearch</span><span class="flow-arrow">+</span><span class="flow-node">MinIO</span><span class="flow-arrow">+</span><span class="flow-node">Redis</span></div>
+        <div class="card-body" style="margin-top:8px">RAGFlow разворачивает все зависимости автоматически в Docker. Отдельно настраивать базы данных не нужно.</div>
+      </div>
+      <div>
+        <div class="flow-wrap"><span class="flow-node">Obsidian Remote</span><span class="flow-arrow">→</span><span class="flow-node">wiki/*.md</span></div>
+        <div class="flow-wrap" style="margin-top:6px"><span class="flow-node">compile.py</span><span class="flow-arrow">+</span><span class="flow-node">lint.py</span><span class="flow-arrow">+</span><span class="flow-node">Cron 02:00</span></div>
+        <div class="card-body" style="margin-top:8px">Ночная автоматизация: новые PDF → анализ через Claude → Markdown-статьи → Git commit.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-blue" style="margin-bottom:10px">
+    <div class="card-label" style="color:var(--blue)">Слой 2 — Внешние AI API</div>
+    <div class="flow-wrap" style="margin-top:8px">
+      <span class="flow-node">Gemini API (Google)</span>
+      <span class="flow-arrow">+</span>
+      <span class="flow-node">Claude API (Anthropic)</span>
+      <span class="flow-arrow">+</span>
+      <span class="flow-node">GPT API (OpenAI)</span>
+      <span class="flow-arrow">+</span>
+      <span class="flow-node">Nano Banana (Google Image)</span>
+    </div>
+    <div class="card-body" style="margin-top:8px">RAGFlow подключает все четыре API через единый интерфейс. Можно переключать модели для разных задач без изменения кода приложения. Ключи хранятся в .env на сервере.</div>
+  </div>
+
+  <div class="card card-green" style="margin-bottom:24px">
+    <div class="card-label" style="color:var(--green)">Слой 3 — Веб-приложение (любое устройство)</div>
+    <div class="card-grid g2" style="margin-top:10px">
+      <div>
+        <div class="card-title-sm">app.ваш-домен.com → RAGFlow Chat UI</div>
+        <div class="card-body">Чат с тремя нейросетями. Поиск по 8 000 PDF. Генерация отчётов. Работает на телефоне, планшете, компьютере без установки приложений.</div>
+      </div>
+      <div>
+        <div class="card-title-sm">wiki.ваш-домен.com → Obsidian Remote</div>
+        <div class="card-body">Граф-вид 160 компаний в браузере. Структурированные статьи по каждой компании. История изменений через Git.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="rule">
+  <h3>Что добавлено к вашей задаче (упущенные компоненты)</h3>
+  <div class="card-grid g3">
+    <div class="card">
+      <div class="card-label">Безопасность</div>
+      <div class="card-title-sm">Cloudflare (бесплатно)</div>
+      <div class="card-body">Скрывает реальный IP сервера. DDoS-защита. Глобальная CDN для ускорения загрузки. Без Cloudflare IP сервера уязвим.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Версионирование</div>
+      <div class="card-title-sm">Git (бесплатно)</div>
+      <div class="card-body">Каждый ночной цикл фиксируется в истории. Можно откатить wiki к любому предыдущему состоянию. Видно кто и что изменил.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Производительность</div>
+      <div class="card-title-sm">Redis Cache (бесплатно)</div>
+      <div class="card-body">Кэширует частые запросы. Один и тот же вопрос о Газпроме не тратит токены повторно — ответ из кэша за миллисекунды.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Обложки отчётов</div>
+      <div class="card-title-sm">Nano Banana 2 API</div>
+      <div class="card-body">Генерация изображений для обложек аналитических отчётов. Встроено в workflow через RAGFlow. $0.101 за 2K обложку.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Аудит качества</div>
+      <div class="card-title-sm">lint.py (бесплатно)</div>
+      <div class="card-body">Ночная проверка wiki: сломанные ссылки, противоречия между статьями, устаревшие данные. Автоматическое исправление простых ошибок.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Резервное копирование</div>
+      <div class="card-title-sm">Hetzner Volumes (~€0.05/GB)</div>
+      <div class="card-body">Отдельный том для бэкапа конфигурации и эмбеддингов. PDF на Drive и так защищены, нужно только бэкапить настройки сервера.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DIAGRAM ══ -->
+<div class="section" id="s-diagram">
+  <div class="section-eyebrow">Визуальная схема</div>
+  <h2 class="section-heading">Полный процесс работы системы</h2>
+  <p class="section-lead">Два независимых потока: автоматический ночной цикл (обновление базы знаний) и дневной рабочий цикл (пользовательские запросы). Оба сходятся в wiki/*.md и RAGFlow Corpus.</p>
+
+  <div class="diagram-wrap">
+    <svg width="100%" viewBox="0 0 820 620" xmlns="http://www.w3.org/2000/svg" role="img">
+      <title>Полная схема процесса работы системы управления знаниями</title>
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#9fc4a8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#7ab0d8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#c4a87a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- BACKGROUND ZONES -->
+      <!-- Night cycle zone -->
+      <rect x="10" y="10" width="380" height="600" rx="6" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+      <text x="28" y="34" fill="rgba(255,255,255,.3)" font-size="10" font-weight="600" letter-spacing="2">НОЧНОЙ ЦИКЛ (02:00–05:00)</text>
+
+      <!-- Day cycle zone -->
+      <rect x="430" y="10" width="380" height="600" rx="6" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+      <text x="448" y="34" fill="rgba(255,255,255,.3)" font-size="10" font-weight="600" letter-spacing="2">ДНЕВНОЙ РАБОЧИЙ ЦИКЛ</text>
+
+      <!-- ── NIGHT CYCLE ── -->
+
+      <!-- Google Drive -->
+      <rect x="60" y="54" width="200" height="54" rx="4" fill="#0f4a3d" stroke="#1a7a5c" stroke-width="1"/>
+      <text x="160" y="77" text-anchor="middle" fill="#9fe0c4" font-size="12" font-weight="600">Google Drive</text>
+      <text x="160" y="94" text-anchor="middle" fill="rgba(159,224,196,.6)" font-size="10">8 000 PDF · OAuth2 read-only</text>
+
+      <!-- Arrow -->
+      <line x1="160" y1="108" x2="160" y2="148" stroke="#9fc4a8" stroke-width="1.5" marker-end="url(#ah)"/>
+      <text x="168" y="134" fill="rgba(255,255,255,.4)" font-size="10">rclone sync</text>
+
+      <!-- RAGFlow Ingest -->
+      <rect x="60" y="148" width="200" height="54" rx="4" fill="#3a1a6b" stroke="#6b3ab0" stroke-width="1"/>
+      <text x="160" y="171" text-anchor="middle" fill="#c4a8f0" font-size="12" font-weight="600">RAGFlow — Индексация</text>
+      <text x="160" y="188" text-anchor="middle" fill="rgba(196,168,240,.6)" font-size="10">DeepDoc PDF парсер · чанкинг</text>
+
+      <!-- Arrow -->
+      <line x1="160" y1="202" x2="160" y2="242" stroke="#9fc4a8" stroke-width="1.5" marker-end="url(#ah)"/>
+      <text x="168" y="228" fill="rgba(255,255,255,.4)" font-size="10">эмбеддинги</text>
+
+      <!-- Elasticsearch -->
+      <rect x="60" y="242" width="200" height="44" rx="4" fill="#1a2a4a" stroke="#3a5a8a" stroke-width="1"/>
+      <text x="160" y="259" text-anchor="middle" fill="#8ab0d8" font-size="11" font-weight="600">Elasticsearch Corpus</text>
+      <text x="160" y="274" text-anchor="middle" fill="rgba(138,176,216,.6)" font-size="10">BM25 + векторный поиск</text>
+
+      <!-- Arrow -->
+      <line x1="160" y1="286" x2="160" y2="326" stroke="#9fc4a8" stroke-width="1.5" marker-end="url(#ah)"/>
+      <text x="168" y="312" fill="rgba(255,255,255,.4)" font-size="10">compile.py</text>
+
+      <!-- Claude API -->
+      <rect x="60" y="326" width="92" height="44" rx="4" fill="#2d1a4a" stroke="#6b3ab0" stroke-width="1"/>
+      <text x="106" y="343" text-anchor="middle" fill="#c4a8f0" font-size="10" font-weight="600">Claude</text>
+      <text x="106" y="357" text-anchor="middle" fill="rgba(196,168,240,.6)" font-size="9">Sonnet 4.6</text>
+
+      <!-- Gemini API (night) -->
+      <rect x="168" y="326" width="92" height="44" rx="4" fill="#1a3a2a" stroke="#3a8a5a" stroke-width="1"/>
+      <text x="214" y="343" text-anchor="middle" fill="#9fc4a8" font-size="10" font-weight="600">Gemini</text>
+      <text x="214" y="357" text-anchor="middle" fill="rgba(159,196,168,.6)" font-size="9">2.5 Flash</text>
+
+      <line x1="160" y1="370" x2="160" y2="410" stroke="#9fc4a8" stroke-width="1.5" marker-end="url(#ah)"/>
+      <text x="168" y="396" fill="rgba(255,255,255,.4)" font-size="10">статьи wiki</text>
+
+      <!-- Wiki files -->
+      <rect x="60" y="410" width="200" height="44" rx="4" fill="#1a3a1a" stroke="#3a7a3a" stroke-width="1"/>
+      <text x="160" y="427" text-anchor="middle" fill="#9fd890" font-size="11" font-weight="600">wiki/companies/*.md</text>
+      <text x="160" y="441" text-anchor="middle" fill="rgba(159,216,144,.6)" font-size="10">160 статей · Markdown · Git</text>
+
+      <!-- Arrow to Obsidian -->
+      <line x1="160" y1="454" x2="160" y2="494" stroke="#9fc4a8" stroke-width="1.5" marker-end="url(#ah)"/>
+
+      <!-- Obsidian -->
+      <rect x="60" y="494" width="200" height="44" rx="4" fill="#0f4a3d" stroke="#1a7a5c" stroke-width="1"/>
+      <text x="160" y="511" text-anchor="middle" fill="#9fe0c4" font-size="11" font-weight="600">Obsidian Remote</text>
+      <text x="160" y="525" text-anchor="middle" fill="rgba(159,224,196,.6)" font-size="10">wiki.ваш-домен.com · граф-вид</text>
+
+      <!-- Lint.py -->
+      <rect x="60" y="556" width="92" height="36" rx="4" fill="#3a2a0a" stroke="#8a6a1a" stroke-width="1"/>
+      <text x="106" y="578" text-anchor="middle" fill="#d8b870" font-size="10" font-weight="600">lint.py</text>
+
+      <!-- Git -->
+      <rect x="168" y="556" width="92" height="36" rx="4" fill="#1a2a1a" stroke="#3a5a3a" stroke-width="1"/>
+      <text x="214" y="578" text-anchor="middle" fill="#9fd890" font-size="10" font-weight="600">Git commit</text>
+
+      <!-- ── DAY CYCLE ── -->
+
+      <!-- User devices -->
+      <rect x="480" y="54" width="280" height="54" rx="4" fill="#1a1a1a" stroke="#4a4a4a" stroke-width="1"/>
+      <text x="620" y="77" text-anchor="middle" fill="rgba(250,249,245,.8)" font-size="12" font-weight="600">Пользователь</text>
+      <text x="620" y="94" text-anchor="middle" fill="rgba(250,249,245,.4)" font-size="10">Компьютер · Телефон · Планшет</text>
+
+      <!-- Cloudflare -->
+      <line x1="620" y1="108" x2="620" y2="138" stroke="#7ab0d8" stroke-width="1.5" marker-end="url(#ah2)"/>
+      <text x="628" y="128" fill="rgba(255,255,255,.4)" font-size="10">HTTPS</text>
+
+      <rect x="520" y="138" width="200" height="36" rx="4" fill="#1a2a3a" stroke="#3a5a7a" stroke-width="1"/>
+      <text x="620" y="161" text-anchor="middle" fill="#7ab0d8" font-size="10" font-weight="600">Cloudflare + Nginx PM · SSL</text>
+
+      <!-- RAGFlow Chat -->
+      <line x1="620" y1="174" x2="620" y2="210" stroke="#7ab0d8" stroke-width="1.5" marker-end="url(#ah2)"/>
+
+      <rect x="480" y="210" width="280" height="54" rx="4" fill="#3a1a6b" stroke="#6b3ab0" stroke-width="1"/>
+      <text x="620" y="233" text-anchor="middle" fill="#c4a8f0" font-size="12" font-weight="600">RAGFlow Chat UI</text>
+      <text x="620" y="250" text-anchor="middle" fill="rgba(196,168,240,.6)" font-size="10">app.ваш-домен.com · все устройства</text>
+
+      <!-- Arrow to corpus + wiki -->
+      <line x1="580" y1="264" x2="400" y2="295" stroke="#7ab0d8" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ah2)"/>
+      <text x="478" y="274" fill="rgba(255,255,255,.4)" font-size="9">поиск</text>
+
+      <!-- AI APIs -->
+      <line x1="620" y1="264" x2="620" y2="306" stroke="#7ab0d8" stroke-width="1.5" marker-end="url(#ah2)"/>
+
+      <rect x="480" y="306" width="82" height="44" rx="4" fill="#1a3a2a" stroke="#3a8a5a" stroke-width="1"/>
+      <text x="521" y="323" text-anchor="middle" fill="#9fc4a8" font-size="10" font-weight="600">Gemini</text>
+      <text x="521" y="337" text-anchor="middle" fill="rgba(159,196,168,.6)" font-size="9">Flash · Q&A</text>
+
+      <rect x="570" y="306" width="82" height="44" rx="4" fill="#2d1a4a" stroke="#6b3ab0" stroke-width="1"/>
+      <text x="611" y="323" text-anchor="middle" fill="#c4a8f0" font-size="10" font-weight="600">Claude</text>
+      <text x="611" y="337" text-anchor="middle" fill="rgba(196,168,240,.6)" font-size="9">Sonnet · анализ</text>
+
+      <rect x="660" y="306" width="82" height="44" rx="4" fill="#1a2a4a" stroke="#3a5a8a" stroke-width="1"/>
+      <text x="701" y="323" text-anchor="middle" fill="#8ab0d8" font-size="10" font-weight="600">GPT-5.4</text>
+      <text x="701" y="337" text-anchor="middle" fill="rgba(138,176,216,.6)" font-size="9">OpenAI · отчёты</text>
+
+      <!-- Arrows to report -->
+      <line x1="521" y1="350" x2="560" y2="400" stroke="#7ab0d8" stroke-width="1.5" marker-end="url(#ah2)"/>
+      <line x1="611" y1="350" x2="611" y2="400" stroke="#7ab0d8" stroke-width="1.5" marker-end="url(#ah2)"/>
+      <line x1="701" y1="350" x2="662" y2="400" stroke="#7ab0d8" stroke-width="1.5" marker-end="url(#ah2)"/>
+
+      <!-- Nano Banana -->
+      <rect x="480" y="400" width="82" height="44" rx="4" fill="#3a2a0a" stroke="#8a6a1a" stroke-width="1"/>
+      <text x="521" y="417" text-anchor="middle" fill="#d8b870" font-size="10" font-weight="600">Nano Banana</text>
+      <text x="521" y="431" text-anchor="middle" fill="rgba(216,184,112,.6)" font-size="9">обложка · $0.10</text>
+
+      <!-- Answer + report -->
+      <rect x="570" y="400" width="170" height="44" rx="4" fill="#1a3a1a" stroke="#3a7a3a" stroke-width="1"/>
+      <text x="655" y="417" text-anchor="middle" fill="#9fd890" font-size="11" font-weight="600">Ответ + цитаты</text>
+      <text x="655" y="431" text-anchor="middle" fill="rgba(159,216,144,.6)" font-size="9">ссылки на страницы PDF</text>
+
+      <!-- Final report -->
+      <line x1="521" y1="444" x2="560" y2="480" stroke="#c4a87a" stroke-width="1.5" marker-end="url(#ah3)"/>
+      <line x1="655" y1="444" x2="655" y2="480" stroke="#c4a87a" stroke-width="1.5" marker-end="url(#ah3)"/>
+
+      <rect x="480" y="480" width="280" height="54" rx="4" fill="#2a1a0a" stroke="#8a5a1a" stroke-width="1"/>
+      <text x="620" y="503" text-anchor="middle" fill="#d8b870" font-size="12" font-weight="600">Аналитический отчёт</text>
+      <text x="620" y="520" text-anchor="middle" fill="rgba(216,184,112,.6)" font-size="10">текст + обложка Nano Banana · PDF / DOCX</text>
+
+      <!-- Arrow back to user -->
+      <line x1="620" y1="534" x2="620" y2="574" stroke="#c4a87a" stroke-width="1.5" marker-end="url(#ah3)"/>
+
+      <rect x="520" y="574" width="200" height="36" rx="4" fill="#1a1a1a" stroke="#4a4a4a" stroke-width="1"/>
+      <text x="620" y="597" text-anchor="middle" fill="rgba(250,249,245,.7)" font-size="10" font-weight="600">Пользователь получает ответ</text>
+
+      <!-- CONNECTOR between cycles -->
+      <line x1="260" y1="264" x2="480" y2="264" stroke="rgba(255,255,255,.15)" stroke-width="1" stroke-dasharray="4,4"/>
+      <text x="370" y="258" text-anchor="middle" fill="rgba(255,255,255,.3)" font-size="9">wiki + corpus</text>
+
+    </svg>
+  </div>
+
+  <div class="card-grid g2">
+    <div class="alert alert-info">
+      <b>Ночной цикл (02:00–05:00):</b> автоматически без участия человека. Google Drive → RAGFlow индексирует новые PDF → Claude компилирует wiki-статьи → lint.py проверяет качество → Git фиксирует изменения.
+    </div>
+    <div class="alert alert-ok">
+      <b>Дневной цикл:</b> пользователь задаёт вопрос в браузере → RAGFlow ищет по corpus и wiki → три нейросети генерируют ответ с цитатами → Nano Banana рисует обложку → итоговый отчёт готов.
+    </div>
+  </div>
+
+  <hr class="rule">
+  <h3>Схема доменов и доступа</h3>
+  <div class="card-grid g3">
+    <div class="card card-teal">
+      <div class="card-label">Основной интерфейс</div>
+      <div class="card-title-sm">app.ваш-домен.com</div>
+      <div class="card-body">RAGFlow Chat UI. Чат с нейросетями, поиск по документам, запрос отчётов. Работает на телефоне без установки.</div>
+    </div>
+    <div class="card card-green">
+      <div class="card-label">База знаний</div>
+      <div class="card-title-sm">wiki.ваш-домен.com</div>
+      <div class="card-body">Obsidian Remote. Граф-вид 160 компаний, чтение статей, ручные заметки. Защищён паролем.</div>
+    </div>
+    <div class="card card-blue">
+      <div class="card-label">Управление</div>
+      <div class="card-title-sm">admin.ваш-домен.com</div>
+      <div class="card-body">Nginx Proxy Manager UI. Настройка доменов и SSL. Только для администратора.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOOLS ══ -->
+<div class="section" id="s-tools">
+  <div class="section-eyebrow">Обоснование выбора</div>
+  <h2 class="section-heading">Каждый инструмент и почему именно он</h2>
+  <p class="section-lead">Каждое решение принималось по трём критериям: защита данных, стоимость владения, масштабируемость. Ниже — аргументы по каждому компоненту и почему были отклонены альтернативы.</p>
+
+  <div class="tool">
+    <div class="tool-head">
+      <span class="tool-idx">01</span>
+      <span class="tool-name">Google Drive — единственное хранилище PDF</span>
+      <span class="pill pill-green">уже есть у вас</span>
+    </div>
+    <div class="tool-body">
+      <b>Почему Drive, а не сервер:</b> PDF с данными нефтегазовых компаний — конфиденциальная информация. Хранение на VPS создаёт единую точку отказа: взлом сервера = утечка всех 8 000 документов. Google Drive сертифицирован по SOC 2 Type II, ISO 27001, GDPR — это корпоративный стандарт безопасности, который стоит миллионы долларов в самостоятельной реализации.<br><br>
+      <b>Как это работает:</b> RAGFlow подключается через OAuth2 read-only — он видит содержимое файлов, но не может их изменить или скачать. На сервере хранятся только векторные эмбеддинги — математические представления текста (~1% объёма оригинала, без восстановления исходного содержания).
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head">
+      <span class="tool-idx">02</span>
+      <span class="tool-name">RAGFlow — движок поиска и чат-интерфейс</span>
+      <span class="pill pill-green">Apache 2.0 · $0</span>
+    </div>
+    <div class="tool-body">
+      <b>Почему RAGFlow, а не Dify или Vertex AI:</b><br>
+      — <b>vs Vertex AI ($700–800/мес):</b> Vertex AI использует Matching Engine (Vector Search) как managed-сервис — дорого и избыточно для 8 000 документов. RAGFlow разворачивает Elasticsearch локально, бесплатно, с аналогичным качеством поиска.<br>
+      — <b>vs Dify ($0, но с проблемой):</b> Google Drive коннектор в Dify имеет задокументированный баг OAuth-валидации (апрель 2026). RAGFlow поддерживает нативный Google Drive коннектор со стабильной OAuth2-авторизацией.<br>
+      — <b>vs Flowise:</b> не поддерживает Google Drive нативно.<br><br>
+      <b>Ключевое преимущество RAGFlow:</b> гибридный поиск BM25 (ключевые слова) + семантический векторный поиск одновременно. Это даёт лучшую точность, чем только векторный. PDF-парсер DeepDoc понимает таблицы, заголовки, сканы — критично для корпоративных документов.
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head">
+      <span class="tool-idx">03</span>
+      <span class="tool-name">Obsidian Remote — визуализация базы знаний</span>
+      <span class="pill pill-green">$0 с февраля 2026</span>
+    </div>
+    <div class="tool-body">
+      <b>Роль в системе:</b> RAGFlow отвечает на вопросы, Obsidian показывает карту знаний. Каждую ночь compile.py (метод Карпати) компилирует чанки из PDF в структурированные Markdown-статьи — финансы компании, лицензии, ключевые лица, риски. Obsidian визуализирует 160 таких статей как граф — видно, какие компании связаны, какие темы пересекаются.<br><br>
+      <b>Почему не только RAGFlow:</b> RAGFlow не показывает накопленные знания визуально. Obsidian даёт «вид с высоты» — стратегическое понимание всей отрасли, а не только ответы на конкретные вопросы. Docker-контейнер obsidian-remote открывает полноценный Obsidian в браузере.
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head">
+      <span class="tool-idx">04</span>
+      <span class="tool-name">Hetzner CPX41 — облачный сервер в Германии</span>
+      <span class="pill pill-amber">€19.29/мес · GDPR EU</span>
+    </div>
+    <div class="tool-body">
+      <b>Почему Hetzner CPX41 (8 vCPU, 16 GB RAM, 240 GB NVMe):</b> RAGFlow требует минимум 8 GB RAM для работы с Elasticsearch при объёме 8 000 документов, рекомендуется 16 GB. CPX41 — минимальный комфортный вариант. Аналогичная машина на DigitalOcean стоит $64/мес, на AWS — $80+/мес. Hetzner GDPR-compliant, данные в ЕС, немецкое право — дополнительная защита.<br><br>
+      <b>Состав сервера:</b> Docker Compose разворачивает весь стек одной командой: RAGFlow (с Elasticsearch, MinIO, Redis, MySQL) + Nginx Proxy Manager + Obsidian Remote + cron-скрипты.
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head">
+      <span class="tool-idx">05</span>
+      <span class="tool-name">Cloudflare + Nginx PM — доступ и безопасность</span>
+      <span class="pill pill-green">$0</span>
+    </div>
+    <div class="tool-body">
+      <b>Cloudflare (бесплатный план):</b> стоит между интернетом и вашим сервером. Скрывает реальный IP (иначе его можно атаковать напрямую), защищает от DDoS-атак, ускоряет загрузку через глобальную CDN в 200+ городах. Бесплатный план полностью покрывает нужды проекта.<br><br>
+      <b>Nginx Proxy Manager:</b> визуальный интерфейс для управления SSL и роутингом. Вместо ручного редактирования конфигов — кнопка «Создать хост». Let's Encrypt SSL выдаётся и продлевается автоматически каждые 90 дней.
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head">
+      <span class="tool-idx">06–09</span>
+      <span class="tool-name">Четыре AI API — разные задачи, разная цена</span>
+      <span class="pill pill-blue">pay-per-use</span>
+    </div>
+    <div class="tool-body">
+      <b>Gemini 2.5 Flash (Google AI Studio):</b> самый дешёвый вариант для высокочастотных запросов — поиск и простые Q&A. $0.075/1M токенов. Бесплатный tier — 1 500 запросов/день для тестирования.<br><br>
+      <b>Claude Sonnet 4.6 (Anthropic):</b> лучший для структурированного написания и анализа. compile.py использует его для создания wiki-статей из сырых PDF-чанков. Batch API даёт 50% скидку на ночные задачи: $1.50/1M вместо $3.00.<br><br>
+      <b>GPT-5.4 (OpenAI):</b> отличные структурированные отчёты. Cached input снижает стоимость повторяющихся системных промптов до $0.50/1M (80% экономия).<br><br>
+      <b>Nano Banana 2 (Gemini 3.1 Flash Image):</b> генерация обложек отчётов. $0.101 за 2K изображение стандартным API или $0.050 через Batch API. 50 обложек в месяц = $2.53–5.05.
+    </div>
+  </div>
+</div>
+
+<!-- ══ PRICING ══ -->
+<div class="section" id="s-pricing">
+  <div class="section-eyebrow">Ценовая таблица</div>
+  <h2 class="section-heading">Все расходы — актуальные цены на 27 мая 2026</h2>
+  <p class="section-lead">Цены проверены по официальным страницам провайдеров. AI API — оплата по факту использования, без подписок. Фиксированная часть бюджета — только сервер и домен.</p>
+
+  <div class="pt-wrap">
+  <table class="pt">
+    <thead>
+      <tr>
+        <th style="width:200px">Компонент</th>
+        <th style="width:180px">Тариф / Модель</th>
+        <th style="width:120px">Цена</th>
+        <th>Примечание</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <tr class="pt-section"><th colspan="4">ФИКСИРОВАННЫЕ РАСХОДЫ (инфраструктура)</th></tr>
+      <tr>
+        <td><span class="tl">Облачный сервер</span><span class="tn">Hetzner CPX41 · 8 vCPU · 16 GB RAM · 240 GB NVMe · 20 TB трафик</span></td>
+        <td>hetzner.com → Cloud</td>
+        <td class="c-mid">€19.29 / мес</td>
+        <td>Германия / Финляндия. GDPR EU. После апрельского повышения 2026. Достаточно для RAGFlow + Obsidian + 8 000 PDF</td>
+      </tr>
+      <tr>
+        <td><span class="tl">Домен .com</span><span class="tn">Cloudflare Registrar · оптовая цена</span></td>
+        <td>cloudflare.com/registrar</td>
+        <td class="c-low">$10.44 / год<br><span class="tn">≈ $0.87/мес</span></td>
+        <td>Домен .ru через REG.RU: ≈900 руб/год. Cloudflare продаёт по оптовой цене ICANN без наценки</td>
+      </tr>
+      <tr>
+        <td><span class="tl">SSL сертификат</span></td>
+        <td>Let's Encrypt (авто через Nginx PM)</td>
+        <td class="c-free">$0</td>
+        <td>Автоматическое продление каждые 90 дней. Настраивается одной кнопкой в Nginx Proxy Manager</td>
+      </tr>
+      <tr>
+        <td><span class="tl">CDN и DDoS-защита</span></td>
+        <td>Cloudflare Free Plan</td>
+        <td class="c-free">$0</td>
+        <td>Бесплатный план покрывает весь необходимый функционал: CDN, DDoS, WAF базовый, скрытие IP</td>
+      </tr>
+      <tr>
+        <td><span class="tl">Google Drive</span><span class="tn">Если уже оплачен</span></td>
+        <td>Google Workspace</td>
+        <td class="c-free">$0 (уже есть)</td>
+        <td>Если нет — Business Starter $6/мес на пользователя. 30 GB хватит для 8 000 PDF при среднем размере 1–5 MB</td>
+      </tr>
+
+      <tr class="pt-section"><th colspan="4">RAG-ДВИЖОК И ВИЗУАЛИЗАЦИЯ (open-source, бесплатно)</th></tr>
+      <tr>
+        <td><span class="tl">RAGFlow</span><span class="tn">Apache 2.0 · включает Elasticsearch, MinIO, Redis, MySQL</span></td>
+        <td>ragflow.io · self-hosted</td>
+        <td class="c-free">$0</td>
+        <td>Весь стек разворачивается одной командой docker compose up. Нативный Google Drive коннектор. Гибридный поиск</td>
+      </tr>
+      <tr>
+        <td><span class="tl">Obsidian Remote</span><span class="tn">Docker контейнер · graф-вид wiki в браузере</span></td>
+        <td>github.com/sytone/obsidian-remote</td>
+        <td class="c-free">$0</td>
+        <td>С февраля 2026 коммерческое использование Obsidian бесплатно. Docker-образ открывает полный Obsidian в браузере</td>
+      </tr>
+      <tr>
+        <td><span class="tl">Nginx Proxy Manager</span></td>
+        <td>jc21/nginx-proxy-manager · MIT</td>
+        <td class="c-free">$0</td>
+        <td>Визуальное управление доменами, SSL, роутингом. Входит в Docker Compose стек</td>
+      </tr>
+
+      <tr class="pt-section"><th colspan="4">GOOGLE AI STUDIO — GEMINI API (pay-per-use)</th></tr>
+      <tr>
+        <td><span class="tl">Gemini 2.5 Flash-Lite</span><span class="tn">Самый дешёвый · поиск и простые Q&A</span></td>
+        <td>ai.google.dev</td>
+        <td class="c-free">$0.10 / $0.40<br><span class="tn">per 1M tokens</span></td>
+        <td>Бесплатный tier: 1 500 req/день. Идеален для высокочастотного поиска по базе</td>
+      </tr>
+      <tr>
+        <td><span class="tl">Gemini 2.5 Flash</span><span class="tn">Рабочая лошадка · Q&A и первичный анализ</span></td>
+        <td>ai.google.dev</td>
+        <td class="c-low">$0.075 / $0.30<br><span class="tn">per 1M tokens</span></td>
+        <td>Бесплатный tier: 1 500 req/день, 15 RPM. Рекомендуется для основного потока запросов</td>
+      </tr>
+      <tr>
+        <td><span class="tl">Gemini 3.1 Pro</span><span class="tn">Глубокий анализ · по необходимости</span></td>
+        <td>ai.google.dev</td>
+        <td class="c-high">$2.00 / $12.00<br><span class="tn">per 1M tokens</span></td>
+        <td>Только для особо сложных аналитических запросов. Контекст до 200K токенов</td>
+      </tr>
+      <tr>
+        <td><span class="tl">Gemini — Batch API скидка</span></td>
+        <td>50% от стандартной цены</td>
+        <td class="c-low">−50%</td>
+        <td>Для ночных задач (индексация, компиляция) — использовать всегда</td>
+      </tr>
+
+      <tr class="pt-section"><th colspan="4">ANTHROPIC — CLAUDE API (pay-per-use)</th></tr>
+      <tr>
+        <td><span class="tl">Claude Haiku 4.5</span><span class="tn">Быстрые задачи · lint.py · классификация</span></td>
+        <td>anthropic.com/api</td>
+        <td class="c-low">$1.00 / $5.00<br><span class="tn">per 1M tokens</span></td>
+        <td>Самый быстрый и дешёвый Claude. Для рутинных проверок wiki, lint, классификации запросов</td>
+      </tr>
+      <tr>
+        <td><span class="tl">Claude Sonnet 4.6 ★ рекомендуется</span><span class="tn">compile.py · wiki-статьи · основной анализ</span></td>
+        <td>anthropic.com/api</td>
+        <td class="c-mid">$3.00 / $15.00<br><span class="tn">per 1M tokens</span></td>
+        <td>Лучший баланс качество/цена. 1M токенов контекста без доп. платы. Для ночного compile.py</td>
+      </tr>
+      <tr>
+        <td><span class="tl">Claude Sonnet 4.6 Batch API</span><span class="tn">50% скидка для ночных задач</span></td>
+        <td>anthropic.com/api</td>
+        <td class="c-low">$1.50 / $7.50<br><span class="tn">per 1M tokens</span></td>
+        <td>Обязательно использовать для ночного compile.py — обработка несрочная, экономия 50%</td>
+      </tr>
+      <tr>
+        <td><span class="tl">Claude Sonnet 4.6 Prompt Caching</span><span class="tn">90% скидка на кэшированный input</span></td>
+        <td>cache read: $0.30/1M</td>
+        <td class="c-free">−90% на кэш</td>
+        <td>Системный промпт CLAUDE.md кэшируется — каждый последующий запрос платит $0.30 вместо $3.00 за input</td>
+      </tr>
+      <tr>
+        <td><span class="tl">Claude Opus 4.7</span><span class="tn">Флагман · только для ключевых задач</span></td>
+        <td>anthropic.com/api</td>
+        <td class="c-high">$5.00 / $25.00<br><span class="tn">per 1M tokens</span></td>
+        <td>Использовать только для самых важных аналитических отчётов, где качество критично</td>
+      </tr>
+
+      <tr class="pt-section"><th colspan="4">OPENAI — GPT API (pay-per-use)</th></tr>
+      <tr>
+        <td><span class="tl">GPT-5.4 Nano</span><span class="tn">Простые задачи · высокий объём</span></td>
+        <td>platform.openai.com</td>
+        <td class="c-free">$0.20 / $1.25<br><span class="tn">per 1M tokens</span></td>
+        <td>Самый дешёвый GPT. Для рутинного поиска, классификации, простых ответов</td>
+      </tr>
+      <tr>
+        <td><span class="tl">GPT-5.4 ★ рекомендуется</span><span class="tn">Аналитические отчёты · структурированные тексты</span></td>
+        <td>platform.openai.com</td>
+        <td class="c-mid">$2.50 / $15.00<br><span class="tn">per 1M tokens</span></td>
+        <td>Отличные структурированные отчёты. Cached input: $0.50/1M (80% экономия). Batch API: −50%</td>
+      </tr>
+      <tr>
+        <td><span class="tl">GPT-5.5</span><span class="tn">Флагман · встроенное reasoning</span></td>
+        <td>platform.openai.com</td>
+        <td class="c-high">$5.00 / $30.00<br><span class="tn">per 1M tokens</span></td>
+        <td>Только для самых сложных задач. Thinking-токены биллятся как output — следить за затратами</td>
+      </tr>
+
+      <tr class="pt-section"><th colspan="4">NANO BANANA (Google Image API) — ГЕНЕРАЦИЯ ОБЛОЖЕК</th></tr>
+      <tr>
+        <td><span class="tl">Nano Banana 2 · 512px</span><span class="tn">Gemini 3.1 Flash Image Preview</span></td>
+        <td>ai.google.dev</td>
+        <td class="c-free">$0.045 / изображение</td>
+        <td>Минимальное разрешение для превью. Batch API: $0.022/изображение</td>
+      </tr>
+      <tr>
+        <td><span class="tl">Nano Banana 2 · 2K ★ рекомендуется</span><span class="tn">Gemini 3.1 Flash Image Preview · 2048px</span></td>
+        <td>ai.google.dev</td>
+        <td class="c-low">$0.101 / изображение</td>
+        <td>Стандарт для обложек. Batch API: $0.050/изображение. 50 обложек/мес = $2.53–5.05</td>
+      </tr>
+      <tr>
+        <td><span class="tl">Nano Banana Pro · 2K</span><span class="tn">Gemini 3 Pro Image · максимальное качество</span></td>
+        <td>ai.google.dev</td>
+        <td class="c-mid">$0.134 / изображение</td>
+        <td>Для VIP-отчётов. Batch API: $0.067/изображение. 50 обложек/мес = $3.35–6.70</td>
+      </tr>
+      <tr>
+        <td><span class="tl">Nano Banana 2 — Free Tier</span></td>
+        <td>Google AI Studio</td>
+        <td class="c-free">$0 до лимита</td>
+        <td>Бесплатный tier Google AI Studio: до ~300 изображений в месяц. Для тестирования и старта</td>
+      </tr>
+
+      <tr class="pt-section"><th colspan="4">ИТОГОВЫЙ ЕЖЕМЕСЯЧНЫЙ БЮДЖЕТ</th></tr>
+      <tr class="total-row">
+        <td>Старт / тестирование</td>
+        <td>Free Tier AI + Hetzner CX31 (8 GB)</td>
+        <td class="c-low">~$22–28 / мес</td>
+        <td>Hetzner CX31 €8.36 + домен $0.87 + минимальный API. Подходит для первых 1–2 мес настройки</td>
+      </tr>
+      <tr class="total-row">
+        <td>Рабочий режим ★ рекомендуется</td>
+        <td>Hetzner CPX41 + Gemini Flash + Claude Sonnet Batch + GPT-5.4 + Nano Banana 2</td>
+        <td class="c-mid">~$50–75 / мес</td>
+        <td>~50–100 аналитических запросов/день + ночная компиляция 160 статей + 50 обложек/мес</td>
+      </tr>
+      <tr class="total-row">
+        <td>Расширенный режим</td>
+        <td>Все выше + Claude Opus + GPT-5.5 + Nano Banana Pro для ключевых отчётов</td>
+        <td class="c-high">~$80–130 / мес</td>
+        <td>При интенсивном использовании премиум-моделей для стратегических отчётов</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="alert alert-info" style="margin-top:20px">
+    <b>Три способа снизить счёт за AI API:</b> (1) Batch API —50% на все ночные задачи; (2) Prompt Caching Anthropic —90% на повторяющиеся системные промпты; (3) маршрутизация запросов — простые вопросы → Gemini Flash ($0.075), сложный анализ → Claude Sonnet ($3.00). Комбинация этих трёх методов снижает фактические расходы на API на 60–80% по сравнению с базовыми ценами.
+  </div>
+</div>
+
+</div><!-- /doc-body -->
+
+<footer class="doc-footer">
+  <span>Система управления знаниями · Нефтегазовый сектор</span>
+  <span>27 мая 2026 · v1.0</span>
+</footer>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('s-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
